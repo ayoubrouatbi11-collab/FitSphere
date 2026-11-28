@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <display-name>FitSphere Backend</display-name>
+
+    <!-- Start/stop hooks: validates DB configuration, optional DB bootstrap, closes the pool. -->
+    <listener>
+        <listener-class>com.fitsphere.config.AppLifecycleListener</listener-class>
+    </listener>
+
+    <!-- ===================== Filters (order matters) ===================== -->
+    <!-- 1. CORS headers and OPTIONS preflight. 2. Session + role authorization. -->
+    <filter>
+        <filter-name>CorsFilter</filter-name>
+        <filter-class>com.fitsphere.filter.CorsFilter</filter-class>
+    </filter>
+    <filter>
+        <filter-name>AuthFilter</filter-name>
+        <filter-class>com.fitsphere.filter.AuthFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>CorsFilter</filter-name>
+        <url-pattern>/api/*</url-pattern>
+    </filter-mapping>
+    <filter-mapping>
+        <filter-name>AuthFilter</filter-name>
+        <url-pattern>/api/*</url-pattern>
+    </filter-mapping>
+
+    <!-- ===================== Servlets ===================== -->
+    <!-- Notify teammates before registering a new mapping (docs/DEVELOPMENT_WORKFLOW.md 8.1). -->
+    <servlet>
+        <servlet-name>AuthServlet</servlet-name>
+        <servlet-class>com.fitsphere.servlet.AuthServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>UserServlet</servlet-name>
+        <servlet-class>com.fitsphere.servlet.UserServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>TrainerServlet</servlet-name>
+        <servlet-class>com.fitsphere.servlet.TrainerServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>PlanServlet</servlet-name>
+        <servlet-class>com.fitsphere.servlet.PlanServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>SubscriptionServlet</servlet-name>
+        <servlet-class>com.fitsphere.servlet.SubscriptionServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>PaymentServlet</servlet-name>
+        <servlet-class>com.fitsphere.servlet.PaymentServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>GymClassServlet</servlet-name>
+        <servlet-class>com.fitsphere.servlet.GymClassServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>BookingServlet</servlet-name>
+        <servlet-class>com.fitsphere.servlet.BookingServlet</servlet-class>
+    </servlet>
+
+    <servlet-mapping>
+        <servlet-name>AuthServlet</servlet-name>
+        <url-pattern>/api/auth/*</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>UserServlet</servlet-name>
+        <url-pattern>/api/users/*</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>TrainerServlet</servlet-name>
+        <url-pattern>/api/trainers/*</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>PlanServlet</servlet-name>
+        <url-pattern>/api/plans/*</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>SubscriptionServlet</servlet-name>
+        <url-pattern>/api/subscriptions/*</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>PaymentServlet</servlet-name>
+        <url-pattern>/api/payments/*</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>GymClassServlet</servlet-name>
+        <url-pattern>/api/classes/*</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>BookingServlet</servlet-name>
+        <url-pattern>/api/bookings/*</url-pattern>
+    </servlet-mapping>
+
+    <!-- ===================== Sessions ===================== -->
+    <!-- Server-side HttpSession tracked only by an HttpOnly cookie (never in the URL).
+         The cookie path is "/" so the session also works when the frontend host
+         proxies /api to this backend (see docs/DEPLOYMENT.md). Timeout: 12 hours idle. -->
+    <session-config>
+        <session-timeout>720</session-timeout>
+        <cookie-config>
+            <path>/</path>
+            <http-only>true</http-only>
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>
+    </session-config>
+
+</web-app>

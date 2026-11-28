@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tomcat context settings for the FitSphere backend.
+     SameSite=Lax on the session cookie: the browser does not attach it to
+     cross-site POST/PUT/DELETE requests, which protects against CSRF. -->
+<Context>
+    <CookieProcessor sameSiteCookies="lax" />
+</Context>
