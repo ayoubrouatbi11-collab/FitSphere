@@ -7,6 +7,7 @@ import { formatTime, relativeDay, formatMoney, pluralize } from "../../../utils/
 import { Icon } from "../../../components/common/Icons.jsx";
 import { useSlowHint } from "../../../hooks/useSlowHint.js";
 import { GYM } from "../../../utils/gym.js";
+import HeroSection from "../components/HeroSection.jsx";
 
 export default function HomePage() {
   const classes = useAsync(() => classService.list(), []);
@@ -18,16 +19,17 @@ export default function HomePage() {
 
   return (
     <>
-      {/* Hero: the live board is the point of the page */}
-      <section className="hero">
+      <HeroSection lead={GYM.heroLead} />
+
+      {/* Live schedule overview + campus facts preserved below the hero */}
+      <section id="live-schedule" className="hero section-overview">
         <div className="container hero-grid">
           <div className="hero-copy">
-            <p className="hero-kicker">{GYM.kicker}</p>
-            <h1>
+            <h2 className="overview-title">
               {GYM.heroTitle[0]}
               <br />
-              {GYM.heroTitle[1]}
-            </h1>
+              <span className="hero-title-accent">{GYM.heroTitle[1]}</span>
+            </h2>
             <p className="hero-lead">
               {GYM.heroLead}
             </p>

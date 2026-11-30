@@ -68,7 +68,7 @@ export function AssistantProvider({ children }) {
         .slice(-MAX_HISTORY_SENT)
         .map((m) => ({
           role: m.role,
-          text: typeof m.text === "string" ? m.text.slice(0, 4000) : "",
+          text: typeof m.text === "string" ? m.text.slice(0, 1900) : "",
         }));
 
       if (!skipUserBubble) {
