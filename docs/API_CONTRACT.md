@@ -1201,6 +1201,46 @@ Returns all bookings across all members and classes with filters (`?classId=1`, 
 
 ---
 
+## 11.5 Member AI Assistant Endpoints
+
+Handled by: `AssistantServlet` (`/api/assistant/*`)
+
+### Chat with FitSphere AI Assistant
+
+**POST** `/assistant/chat`  
+**Access:** Member only (`MEMBER`)
+
+Forwards a validated member message and bounded in-session conversation history to Google Gemini via the backend (`GeminiClientService`), enriched with verified FitSphere data scoped strictly to the authenticated member and public gym catalog.
+
+**Request Body:**
+```json
+{
+  "message": "Which classes are open this week?",
+  "history": [
+    { "role": "user", "text": "Hi" },
+    { "role": "assistant", "text": "Hello! How can I help you today?" }
+  ]
+}
+```
+
+**Success Response — 200 OK:**
+```json
+{
+  "reply": "Here are the upcoming scheduled classes from FitSphere...",
+  "disclaimer": "General fitness and nutrition information is educational and not a substitute for professional medical advice."
+}
+```
+
+**Error Responses:**
+- `400 Bad Request` (`VALIDATION_ERROR`): Missing/oversized `message` or invalid `history`.
+- `401 Unauthorized` (`AUTHENTICATION_REQUIRED`): Session missing or expired.
+- `403 Forbidden` (`ACCESS_DENIED`): Caller is not a `MEMBER`.
+- `429 Too Many Requests` (`RATE_LIMIT_EXCEEDED`): Per-member rate limit or upstream quota exceeded.
+- `503 Service Unavailable` (`AI_SERVICE_UNAVAILABLE`): `GEMINI_API_KEY` not configured or upstream error.
+- `504 Gateway Timeout` (`AI_TIMEOUT`): Gemini API request timed out.
+
+---
+
 ## 12. Standard Error Response Envelope
 
 All API errors return a standard JSON object accompanied by the corresponding HTTP status code.
@@ -1230,7 +1270,10 @@ All API errors return a standard JSON object accompanied by the corresponding HT
 | `409` | `CLASS_FULL` | Class capacity has been reached. |
 | `409` | `EMAIL_ALREADY_EXISTS` | Email address is already in use by another user account. |
 | `409` | `CANNOT_DELETE_HISTORICAL_RECORD` | Foreign key constraints prevent physical deletion; soft delete applied. |
+| `429` | `RATE_LIMIT_EXCEEDED` | Member AI assistant rate limit or upstream quota exceeded. |
 | `500` | `INTERNAL_SERVER_ERROR` | Unexpected server error or database query failure. |
+| `503` | `AI_SERVICE_UNAVAILABLE` | AI assistant unavailable or not configured. |
+| `504` | `AI_TIMEOUT` | AI assistant upstream request timed out. |
 
 ---
 
@@ -1283,6 +1326,8 @@ All API errors return a standard JSON object accompanied by the corresponding HT
 | `/bookings/my` | GET | No | Yes | No |
 | `/bookings/{id}/cancel` | PUT | No | Yes (own) | Yes |
 | `/bookings` | GET | No | No | Yes |
+| **AI Assistant** | | | | |
+| `/assistant/chat` | POST | No | Yes | No |
 
 ---
 

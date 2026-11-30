@@ -183,6 +183,9 @@ public class AuthFilter implements Filter {
                 }
                 return Access.AUTHENTICATED; // /bookings/{id}/cancel: owner or admin (checked in servlet)
 
+            case "assistant":
+                return (depth == 2 && "chat".equals(p[2])) ? Access.MEMBER : Access.UNKNOWN;
+
             default:
                 return Access.UNKNOWN;
         }
