@@ -3,11 +3,146 @@ import { useAsync } from "../../../hooks/useAsync.js";
 import { classService } from "../../../services/classService.js";
 import { planService } from "../../../services/planService.js";
 import { trainerService } from "../../../services/trainerService.js";
-import { formatTime, relativeDay, formatMoney, pluralize } from "../../../utils/format.js";
+import { formatTime, relativeDay, formatMoney, pluralize, initials } from "../../../utils/format.js";
 import { Icon } from "../../../components/common/Icons.jsx";
 import { useSlowHint } from "../../../hooks/useSlowHint.js";
 import { GYM } from "../../../utils/gym.js";
 import HeroSection from "../components/HeroSection.jsx";
+import "./HomePage.css";
+
+const MEMBERSHIP_HIGHLIGHTS = [
+  { label: "No online payments", detail: "Cash or card at reception" },
+  { label: "No self-sign-up", detail: "Staff create your login" },
+  { label: "Book classes online", detail: "Reserve & cancel anytime" },
+];
+
+const MEMBERSHIP_STEPS = [
+  {
+    num: "1",
+    tag: "At the reception desk",
+    title: "Pay at the reception desk",
+    text: "Choose a plan and pay in cash or by card at the gym. The team checks the payment on the spot.",
+    metaLeft: "Cash or card",
+    metaRight: "Verified on the spot",
+  },
+  {
+    num: "2",
+    tag: "Same visit",
+    title: "Get your login",
+    text: "Staff create your account and hand you an email and password. It works immediately.",
+    metaLeft: "Email + password",
+    metaRight: "Active immediately",
+  },
+  {
+    num: "3",
+    tag: "Online, anytime",
+    title: "Book classes online",
+    text: "Reserve a seat in any upcoming class while your subscription is valid, and cancel if plans change.",
+    metaLeft: "Reserve & cancel",
+    metaRight: "While subscription is valid",
+  },
+];
+
+function buildPlanLayout(planList) {
+  if (!planList.length) {
+    return { featured: null, stack: [], overflow: [], baselineRate: 0, bestRate: 0 };
+  }
+  const enriched = planList.map((plan) => {
+    const numericPrice = Number(plan.price);
+    const months = Math.max(1, Number(plan.durationMonths) || 1);
+    return {
+      ...plan,
+      numericPrice,
+      months,
+      perMonth: numericPrice / months,
+    };
+  });
+  const baselineRate = Math.max(...enriched.map((p) => p.perMonth));
+  const bestRate = Math.min(...enriched.map((p) => p.perMonth));
+  const sorted = [...enriched].sort((a, b) => b.months - a.months || a.perMonth - b.perMonth);
+  const [featured, ...rest] = sorted;
+  return {
+    featured,
+    stack: rest.slice(0, 2),
+    overflow: rest.slice(2),
+    baselineRate,
+    bestRate,
+  };
+}
+
+function renderPlanCard(plan, { featured = false, baselineRate, bestRate }) {
+  const saved = Math.round(baselineRate * plan.months - plan.numericPrice);
+  const barWidth = Math.max(24, Math.min(100, Math.round((bestRate / plan.perMonth) * 100)));
+
+  return (
+    <article key={plan.id} className={`bento-plan ${featured ? "is-featured" : ""}`}>
+      {featured ? (
+        <>
+          <div className="bento-plan-top">
+            <span className="bento-badge bento-badge--gold">
+              <span className="bento-badge-dot" aria-hidden="true" />
+              Best value
+            </span>
+          </div>
+          <h3 className="bento-plan-name">{plan.name}</h3>
+          <p className="bento-plan-sub">{pluralize(plan.months, "month")} · full access</p>
+        </>
+      ) : (
+        <div className="bento-plan-top">
+          <div>
+            <h3 className="bento-plan-name">{plan.name}</h3>
+            <p className="bento-plan-sub">{pluralize(plan.months, "month")}</p>
+          </div>
+          <span className={`bento-badge ${saved > 0 ? "bento-badge--gold" : ""}`}>
+            {saved > 0 ? `Save ${saved.toFixed(0)} ${GYM.currency}` : "Flexible"}
+          </span>
+        </div>
+      )}
+
+      <p className="bento-price">
+        <strong>{plan.numericPrice.toFixed(0)}</strong>
+        <span>{GYM.currency}</span>
+      </p>
+
+      {featured && saved > 0 && (
+        <span className="bento-save-pill">
+          Save {saved.toFixed(0)} {GYM.currency} vs monthly
+        </span>
+      )}
+
+      {featured ? (
+        <ul className="bento-includes">
+          <li>
+            <Icon.Check />
+            <span>{pluralize(plan.months, "month")} of full gym floor access</span>
+          </li>
+          <li>
+            <Icon.Check />
+            <span>All scheduled classes included</span>
+          </li>
+          {plan.description && (
+            <li>
+              <Icon.Check />
+              <span>{plan.description}</span>
+            </li>
+          )}
+        </ul>
+      ) : (
+        <p className="bento-plan-desc">{plan.description}</p>
+      )}
+
+      <div className="bento-footer">
+        <div className="bento-rate-row">
+          <span>Cost per month</span>
+          <strong>≈ {formatMoney(plan.perMonth)}</strong>
+        </div>
+        <div className="bento-bar" aria-hidden="true">
+          <span className="bento-bar-fill" style={{ width: `${barWidth}%` }} />
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export default function HomePage() {
   const classes = useAsync(() => classService.list(), []);
@@ -16,6 +151,7 @@ export default function HomePage() {
 
   const board = (classes.data || []).slice(0, 7);
   const slow = useSlowHint(classes.loading);
+  const planLayout = buildPlanLayout(plans.data || []);
 
   return (
     <>
@@ -99,74 +235,133 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* How it works — an actual sequence, hence the numbering */}
-      <section className="section">
-        <div className="container">
-          <div className="section-head">
-            <h2>How membership works</h2>
-            <p>No online payments, no self-sign-up. Three steps, all of them simple.</p>
+      {/* How it works — asymmetric editorial intro + vertical connected timeline */}
+      <section className="lux-section">
+        <div className="container editorial-split">
+          <div className="editorial-intro">
+            <p className="lux-eyebrow">How it works</p>
+            <h2 className="lux-title">
+              How membership <em>works.</em>
+            </h2>
+            <p className="lux-lead">
+              No online payments, no self-sign-up. Three steps, all of them simple.
+            </p>
+            <ul className="editorial-facts">
+              {MEMBERSHIP_HIGHLIGHTS.map((item) => (
+                <li key={item.label}>
+                  <span className="editorial-fact-label">
+                    <span className="editorial-check" aria-hidden="true">
+                      <Icon.Check />
+                    </span>
+                    {item.label}
+                  </span>
+                  <span className="editorial-fact-val">{item.detail}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ol className="steps">
-            <li>
-              <span className="step-num">1</span>
-              <h3>Pay at the reception desk</h3>
-              <p>Choose a plan and pay in cash or by card at the gym. The team checks the payment on the spot.</p>
-            </li>
-            <li>
-              <span className="step-num">2</span>
-              <h3>Get your login</h3>
-              <p>Staff create your account and hand you an email and password. It works immediately.</p>
-            </li>
-            <li>
-              <span className="step-num">3</span>
-              <h3>Book classes online</h3>
-              <p>Reserve a seat in any upcoming class while your subscription is valid, and cancel if plans change.</p>
-            </li>
+
+          <ol className="lux-timeline">
+            {MEMBERSHIP_STEPS.map((step) => (
+              <li key={step.num} className="lux-step">
+                <span className="lux-step-node" aria-hidden="true">
+                  {step.num}
+                </span>
+                <div className="lux-step-body">
+                  <p className="lux-step-tag">{step.tag}</p>
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                  <div className="lux-step-meta">
+                    <strong>{step.metaLeft}</strong>
+                    <span>{step.metaRight}</span>
+                  </div>
+                </div>
+              </li>
+            ))}
           </ol>
         </div>
       </section>
 
-      {/* Plans */}
-      <section className="section section-chalk">
+      {/* Plans — featured best-value Bento card + stacked comparative options */}
+      <section id="membership-plans" className="lux-section lux-section--warm">
         <div className="container">
-          <div className="section-head section-head-row">
+          <div className="lux-head-row">
             <div>
-              <h2>Membership plans</h2>
-              <p>Every plan includes the gym floor and all scheduled classes.</p>
+              <p className="lux-eyebrow">Membership plans</p>
+              <h2 className="lux-title">
+                Membership <em>plans.</em>
+              </h2>
+              <p className="lux-lead">Every plan includes the gym floor and all scheduled classes.</p>
             </div>
-            <Link to="/plans" className="btn btn-secondary">Compare plans</Link>
+            <div className="lux-pill-nav">
+              <a href="#membership-plans" className="lux-pill-btn is-active">
+                Plans
+              </a>
+              <Link to="/plans" className="lux-pill-btn">
+                Compare plans
+              </Link>
+            </div>
           </div>
-          <div className="plan-grid">
-            {(plans.data || []).map((p) => (
-              <article key={p.id} className="plan">
-                <h3>{p.name}</h3>
-                <p className="plan-price">
-                  <strong>{Number(p.price).toFixed(0)}</strong>
-                  <span>{GYM.currency} · {pluralize(p.durationMonths, "month")}</span>
-                </p>
-                <p className="plan-desc">{p.description}</p>
-                <p className="plan-per">≈ {formatMoney(p.price / p.durationMonths)} per month</p>
-              </article>
-            ))}
-            {plans.loading && <p className="muted">Loading plans…</p>}
-          </div>
+
+          {plans.loading && <p className="muted">Loading plans…</p>}
+
+          {planLayout.featured && (
+            <div
+              className={`bento-plans ${planLayout.stack.length > 1 ? "bento-plans--has-stack" : ""
+                }`}
+            >
+              {renderPlanCard(planLayout.featured, {
+                featured: true,
+                baselineRate: planLayout.baselineRate,
+                bestRate: planLayout.bestRate,
+              })}
+              {planLayout.stack.map((plan) =>
+                renderPlanCard(plan, {
+                  featured: false,
+                  baselineRate: planLayout.baselineRate,
+                  bestRate: planLayout.bestRate,
+                })
+              )}
+              {planLayout.overflow.length > 0 && (
+                <div className="bento-extra-grid">
+                  {planLayout.overflow.map((plan) =>
+                    renderPlanCard(plan, {
+                      featured: false,
+                      baselineRate: planLayout.baselineRate,
+                      bestRate: planLayout.bestRate,
+                    })
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Trainers teaser */}
-      <section className="section">
+      {/* Trainers teaser + framed member login CTA */}
+      <section className="lux-section">
         <div className="container">
-          <div className="section-head section-head-row">
+          <div className="lux-head-row">
             <div>
-              <h2>Coached, not just supervised</h2>
-              <p>Every class is led by a trainer with a specialty. Meet the team.</p>
+              <p className="lux-eyebrow">Trainers</p>
+              <h2 className="lux-title">
+                Coached, not just <em>supervised.</em>
+              </h2>
+              <p className="lux-lead">
+                Every class is led by a trainer with a specialty. Meet the team.
+              </p>
             </div>
-            <Link to="/trainers" className="btn btn-secondary">All trainers</Link>
+            <Link to="/trainers" className="lux-cta-btn">
+              All trainers <Icon.Arrow />
+            </Link>
           </div>
-          <div className="trainer-strip">
+
+          <div className="lux-trainer-grid">
             {(trainers.data || []).slice(0, 4).map((t) => (
-              <div key={t.id} className="trainer-chip">
-                <span className="avatar avatar-lg" aria-hidden="true">{t.fullName.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
+              <div key={t.id} className="lux-trainer-card">
+                <span className="avatar avatar-lg" aria-hidden="true">
+                  {initials(t.fullName)}
+                </span>
                 <div>
                   <strong>{t.fullName}</strong>
                   <span>{t.specialization}</span>
@@ -174,14 +369,21 @@ export default function HomePage() {
               </div>
             ))}
           </div>
-        </div>
-      </section>
 
-      <section className="cta">
-        <div className="container cta-inner">
-          <h2>Already a member?</h2>
-          <p>Log in to book your next class and check your subscription.</p>
-          <Link to="/login" className="btn btn-primary btn-lg">Member login</Link>
+          <div className="lux-cta-banner">
+            <div className="lux-cta-left">
+              <span className="lux-cta-icon" aria-hidden="true">
+                <Icon.User />
+              </span>
+              <div>
+                <h2>Already a member?</h2>
+                <p>Log in to book your next class and check your subscription.</p>
+              </div>
+            </div>
+            <Link to="/login" className="lux-cta-btn">
+              Member login <Icon.Arrow />
+            </Link>
+          </div>
         </div>
       </section>
     </>
