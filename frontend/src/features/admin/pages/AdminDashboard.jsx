@@ -102,7 +102,7 @@ export default function AdminDashboard() {
       </div>
 
       {expiringSoon.length > 0 && (
-        <section className="panel">
+        <section className="panel panel-warn">
           <header className="panel-head">
             <h2>Expiring within 7 days</h2>
             <Link to="/admin/subscriptions" className="link-arrow">All subscriptions</Link>

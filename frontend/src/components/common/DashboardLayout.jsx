@@ -22,6 +22,7 @@ const MEMBER_NAV = [
   { to: "/member/classes", label: "Classes", icon: Icon.Calendar },
   { to: "/member/bookings", label: "My bookings", icon: Icon.Booking },
   { to: "/member/subscription", label: "My subscription", icon: Icon.Subscription },
+  { to: "/member/assistant", label: "AI Assistant", icon: Icon.Sparkles },
   { to: "/member/profile", label: "My profile", icon: Icon.User },
 ];
 

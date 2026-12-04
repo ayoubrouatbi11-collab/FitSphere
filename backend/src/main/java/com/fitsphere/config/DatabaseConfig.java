@@ -22,10 +22,10 @@ public final class DatabaseConfig {
     /**
      * Reads the configuration.
      *
-     * @throws IllegalStateException if a required variable is missing or blank
+     * @throws IllegalStateException if a required variable (DB_URL, DB_USERNAME) is missing or blank
      */
     public static DatabaseConfig load() {
-        return new DatabaseConfig(require("DB_URL"), require("DB_USERNAME"), require("DB_PASSWORD"));
+        return new DatabaseConfig(require("DB_URL"), require("DB_USERNAME"), optional("DB_PASSWORD"));
     }
 
     private static String require(String name) {
@@ -34,6 +34,11 @@ public final class DatabaseConfig {
             throw new IllegalStateException("Missing required database environment variable: " + name);
         }
         return value.trim();
+    }
+
+    private static String optional(String name) {
+        String value = System.getenv(name);
+        return (value == null) ? "" : value.trim();
     }
 
     public String getUrl() {

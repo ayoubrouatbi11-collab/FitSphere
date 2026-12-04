@@ -73,6 +73,18 @@ public class ApiException extends RuntimeException {
         return new ApiException(409, "EMAIL_ALREADY_EXISTS", "This email address is already in use.");
     }
 
+    public static ApiException rateLimitExceeded(String message) {
+        return new ApiException(429, "RATE_LIMIT_EXCEEDED", message);
+    }
+
+    public static ApiException aiServiceUnavailable(String message) {
+        return new ApiException(503, "AI_SERVICE_UNAVAILABLE", message);
+    }
+
+    public static ApiException aiTimeout(String message) {
+        return new ApiException(504, "AI_TIMEOUT", message);
+    }
+
     public static ApiException internal() {
         return new ApiException(500, "INTERNAL_SERVER_ERROR", "An unexpected error occurred. Please try again.");
     }

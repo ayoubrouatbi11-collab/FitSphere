@@ -24,10 +24,12 @@ const AdminBookingsPage = lazy(() => import("./features/admin/pages/BookingsAdmi
 const AdminTrainersPage = lazy(() => import("./features/admin/pages/TrainersAdminPage.jsx"));
 const AdminPlansPage = lazy(() => import("./features/admin/pages/PlansAdminPage.jsx"));
 
+const MemberLayout = lazy(() => import("./features/member/components/MemberLayout.jsx"));
 const MemberDashboard = lazy(() => import("./features/member/pages/MemberDashboard.jsx"));
 const MemberClassesPage = lazy(() => import("./features/member/pages/MemberClassesPage.jsx"));
 const MyBookingsPage = lazy(() => import("./features/member/pages/MyBookingsPage.jsx"));
 const MySubscriptionPage = lazy(() => import("./features/member/pages/MySubscriptionPage.jsx"));
+const MemberAssistantPage = lazy(() => import("./features/member/pages/MemberAssistantPage.jsx"));
 const ProfilePage = lazy(() => import("./features/member/pages/ProfilePage.jsx"));
 
 export default function App() {
@@ -58,11 +60,12 @@ export default function App() {
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={["MEMBER"]} />}>
-            <Route path="/member" element={<DashboardLayout role="MEMBER" />}>
+            <Route path="/member" element={<MemberLayout />}>
               <Route index element={<MemberDashboard />} />
               <Route path="classes" element={<MemberClassesPage />} />
               <Route path="bookings" element={<MyBookingsPage />} />
               <Route path="subscription" element={<MySubscriptionPage />} />
+              <Route path="assistant" element={<MemberAssistantPage />} />
               <Route path="profile" element={<ProfilePage />} />
             </Route>
           </Route>

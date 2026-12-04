@@ -4,7 +4,6 @@
 // Colours and fonts are the CSS variables at the top of src/index.css.
 export const GYM = {
   name: "FitSphere",
-  kicker: "University sports complex",
   heroTitle: ["Train between", "lectures."],
   heroLead: "One campus gym, open every day. Pick a plan at the reception desk, then book classes here before the seats go.",
   openToday: "06:30 – 22:00",

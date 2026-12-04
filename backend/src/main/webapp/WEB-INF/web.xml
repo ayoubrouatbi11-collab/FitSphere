@@ -64,6 +64,10 @@
         <servlet-name>BookingServlet</servlet-name>
         <servlet-class>com.fitsphere.servlet.BookingServlet</servlet-class>
     </servlet>
+    <servlet>
+        <servlet-name>AssistantServlet</servlet-name>
+        <servlet-class>com.fitsphere.servlet.AssistantServlet</servlet-class>
+    </servlet>
 
     <servlet-mapping>
         <servlet-name>AuthServlet</servlet-name>
@@ -96,6 +100,10 @@
     <servlet-mapping>
         <servlet-name>BookingServlet</servlet-name>
         <url-pattern>/api/bookings/*</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>AssistantServlet</servlet-name>
+        <url-pattern>/api/assistant/*</url-pattern>
     </servlet-mapping>
 
     <!-- ===================== Sessions ===================== -->

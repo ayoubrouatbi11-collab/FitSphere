@@ -9,6 +9,7 @@ import { ErrorState } from "../../../components/common/EmptyState.jsx";
 import Badge from "../../../components/common/Badge.jsx";
 import { daysUntil, formatLongDate, formatTime, relativeDay, splitBookings } from "../../../utils/format.js";
 import { Icon } from "../../../components/common/Icons.jsx";
+import MemberAssistantChat from "../components/MemberAssistantChat.jsx";
 
 export function currentSubscription(subs = []) {
   return subs.find((s) => s.isCurrentlyValid) || null;
@@ -129,6 +130,8 @@ export default function MemberDashboard() {
           </span>
         </Link>
       </section>
+
+      <MemberAssistantChat compact />
     </div>
   );
 }

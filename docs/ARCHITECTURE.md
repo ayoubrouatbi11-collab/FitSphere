@@ -105,7 +105,8 @@ frontend/
     │   ├── subscriptionService.js
     │   ├── paymentService.js
     │   ├── classService.js
-    │   └── bookingService.js
+    │   ├── bookingService.js
+    │   └── assistantService.js
     │
     ├── hooks/
     ├── utils/
@@ -188,6 +189,7 @@ backend/
         │   └── com/fitsphere/
         │       ├── model/
         │       ├── dao/
+        │       ├── service/
         │       ├── servlet/
         │       ├── config/
         │       ├── filter/
@@ -232,6 +234,14 @@ HTTP request controllers dispatching actions and serializing JSON via Gson:
 - `PaymentServlet` (`/api/payments/*` — handles administrative payment retrieval and audit queries)
 - `GymClassServlet` (`/api/classes/*`)
 - `BookingServlet` (`/api/bookings/*`)
+- `AssistantServlet` (`/api/assistant/*`)
+
+#### Service Layer (AI Integration)
+Isolated from core business DAOs and servlets:
+- `GeminiConfig` (`config/`): Loads `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_SECONDS`, and rate-limit settings from environment variables.
+- `AssistantContextService`: Reads verified member-scoped subscription/booking records and public class/plan/trainer catalog before external API calls.
+- `GeminiPromptBuilder`: Defines FitSphere's virtual fitness assistant persona and strict safety boundaries.
+- `GeminiClientService`: Executes server-side `POST` requests to the Google Gemini API with timeouts and safe error mapping.
 
 #### Config Layer
 Database connection pool and configuration (`DatabaseConfig.java` / `DatabaseConnection.java`):
